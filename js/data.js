@@ -49,7 +49,6 @@ const createPhoto = (index) => ({
   comments: Array.from({ length: getRandomInteger(0, MAX_COMMENTS) }, createComment)
 });
 
-// Вызываем генерацию сразу на нужное количество фото, чтобы скрыть эту логику внутри модуля
 const generatePhotos = () => Array.from({ length: PHOTO_COUNT }, (_, index) => createPhoto(index + 1));
 
 export { generatePhotos };
