@@ -1,3 +1,5 @@
+import { isEscapeKey } from './util.js';
+
 const AVATAR_SIZE = 35;
 const COMMENTS_PER_PORTION = 5;
 
@@ -73,7 +75,7 @@ const closeBigPicture = () => {
 };
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
+  if (isEscapeKey(evt)) {
     evt.preventDefault();
     closeBigPicture();
   }
