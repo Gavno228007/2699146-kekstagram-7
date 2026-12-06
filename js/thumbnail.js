@@ -1,14 +1,24 @@
+import { openBigPicture } from './big-picture.js';
+
 const picturesContainer = document.querySelector('.pictures');
 const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
 
-const createThumbnail = ({ url, description, likes, comments }) => {
+const createThumbnail = (photo) => {
+  const { url, description, likes, comments } = photo;
   const pictureElement = pictureTemplate.cloneNode(true);
   const imageElement = pictureElement.querySelector('.picture__img');
+  const likesElement = pictureElement.querySelector('.picture__likes');
+  const commentsElement = pictureElement.querySelector('.picture__comments');
 
   imageElement.src = url;
   imageElement.alt = description;
-  pictureElement.querySelector('.picture__likes').textContent = likes;
-  pictureElement.querySelector('.picture__comments').textContent = comments.length;
+  likesElement.textContent = likes;
+  commentsElement.textContent = comments.length;
+
+  pictureElement.addEventListener('click', (evt) => {
+    evt.preventDefault();
+    openBigPicture(photo);
+  });
 
   return pictureElement;
 };
@@ -17,10 +27,10 @@ const renderThumbnails = (photos) => {
   const fragment = document.createDocumentFragment();
 
   photos.forEach((photo) => {
-    fragment.appendChild(createThumbnail(photo));
+    fragment.append(createThumbnail(photo));
   });
 
-  picturesContainer.appendChild(fragment);
+  picturesContainer.append(fragment);
 };
 
 export { renderThumbnails };
