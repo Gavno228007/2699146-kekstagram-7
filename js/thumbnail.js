@@ -24,6 +24,7 @@ const createThumbnail = (photo) => {
 };
 
 const renderThumbnails = (photos) => {
+  picturesContainer.querySelectorAll('.picture').forEach((element) => element.remove());
   const fragment = document.createDocumentFragment();
 
   photos.forEach((photo) => {
