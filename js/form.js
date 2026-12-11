@@ -1,6 +1,8 @@
 import { isEscapeKey } from './util.js';
 import { resetScale } from './scale.js';
 import { resetEffects } from './effect.js';
+import { sendData } from './api.js';
+import { showSuccessMessage, showErrorMessage } from './message.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const MAX_COMMENT_LENGTH = 140;
@@ -13,6 +15,11 @@ const ErrorMessage = {
   INVALID_COMMENT: `Длина комментария не может составлять больше ${MAX_COMMENT_LENGTH} символов`,
 };
 
+const SubmitButtonText = {
+  IDLE: 'Опубликовать',
+  SENDING: 'Публикую...',
+};
+
 const bodyElement = document.body;
 const formElement = document.querySelector('.img-upload__form');
 const fileInputElement = formElement.querySelector('.img-upload__input');
@@ -20,6 +27,7 @@ const overlayElement = formElement.querySelector('.img-upload__overlay');
 const cancelButtonElement = formElement.querySelector('.img-upload__cancel');
 const hashtagsInputElement = formElement.querySelector('.text__hashtags');
 const descriptionInputElement = formElement.querySelector('.text__description');
+const submitButtonElement = formElement.querySelector('.img-upload__submit');
 
 const pristine = new Pristine(formElement, {
   classTo: 'img-upload__field-wrapper',
@@ -47,6 +55,16 @@ const isTextFieldFocused = () =>
   document.activeElement === hashtagsInputElement ||
   document.activeElement === descriptionInputElement;
 
+const blockSubmitButton = () => {
+  submitButtonElement.disabled = true;
+  submitButtonElement.textContent = SubmitButtonText.SENDING;
+};
+
+const unblockSubmitButton = () => {
+  submitButtonElement.disabled = false;
+  submitButtonElement.textContent = SubmitButtonText.IDLE;
+};
+
 const closeUploadForm = () => {
   formElement.reset();
   pristine.reset();
@@ -66,7 +84,7 @@ const openUploadForm = () => {
 };
 
 function onDocumentKeydown(evt) {
-  if (isEscapeKey(evt) && !isTextFieldFocused()) {
+  if (isEscapeKey(evt) && !isTextFieldFocused() && !document.querySelector('.error')) {
     evt.preventDefault();
     closeUploadForm();
   }
@@ -81,8 +99,19 @@ const onFileInputChange = () => {
 };
 
 const onFormSubmit = (evt) => {
-  if (!pristine.validate()) {
-    evt.preventDefault();
+  evt.preventDefault();
+
+  if (pristine.validate()) {
+    blockSubmitButton();
+    sendData(new FormData(evt.target))
+      .then(() => {
+        closeUploadForm();
+        showSuccessMessage();
+      })
+      .catch(() => {
+        showErrorMessage();
+      })
+      .finally(unblockSubmitButton);
   }
 };
 
