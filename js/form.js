@@ -109,9 +109,9 @@ const onFileInputChange = () => {
       effectsPreviews.forEach((preview) => {
         preview.style.backgroundImage = `url('${url}')`;
       });
+      openUploadForm();
     }
   }
-  openUploadForm();
 };
 
 const onFormSubmit = (evt) => {
